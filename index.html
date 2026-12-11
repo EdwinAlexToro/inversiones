@@ -87,7 +87,7 @@ body{margin:0;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-
 #root{width:auto!important;min-width:84px}
 #root,#lab,#modes button,#sets button,#frs button{min-height:40px;touch-action:manipulation}
 #frs button{min-width:44px}
-#panels .scroll{margin-bottom:6px}
+#panels{display:flex;justify-content:space-between;max-width:600px;margin:6px auto 0}
 @media (max-width:700px),(max-height:500px){
 #modes,#sets,#frs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
 #modes button,#sets button,#frs>*{flex:0 0 auto;white-space:nowrap}
@@ -111,7 +111,7 @@ body{margin:0;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-
 <p id="info" style="font-size:15px;font-weight:500;margin:0 0 10px;color:var(--text-primary)"></p>
 <div id="legend" aria-label="Colores por grado" style="display:flex;gap:8px 16px;flex-wrap:wrap;padding:2px 0 4px"></div>
 <div id="panels"></div>
-<p style="font-size:12px;color:var(--text-secondary);margin:4px 0 0">Círculo lleno = fundamental (con su nombre). Anillo = tercera y quinta. Cada color es un grado; la secuencia se repite cada octava. Desliza para ver todo el mástil.</p>
+<p style="font-size:12px;color:var(--text-secondary);margin:4px 0 0">Círculo lleno = fundamental (con su nombre). Anillo = tercera y quinta. Cada color es un grado; la secuencia se repite cada octava. De izquierda a derecha: fundamental, 1ª y 2ª inversión. Desliza hacia abajo para ver todo el mástil.</p>
 <script>
 var L=['C','D','E','F','G','A','B'],NAT=[0,2,4,5,7,9,11],MAJ=[0,2,4,5,7,9,11];
 var T=[['C',0,0],['C#',0,1],['Db',1,1],['D',1,2],['Eb',2,3],['E',2,4],['F',3,5],['F#',3,6],['Gb',4,6],['G',4,7],['Ab',5,8],['A',5,9],['Bb',6,10],['B',6,11]];
@@ -145,34 +145,31 @@ for(var k=0;k<7;k++){var i3=(sc[(k+2)%7]-sc[k]+12)%12,i5=(sc[(k+4)%7]-sc[k]+12)%
 var d=sc[k]-MAJ[k],pre=d<0?'b':d>0?'#':'',rn=RN[k];if(q==='min'||q==='dim')rn=rn.toLowerCase();rn=pre+rn+(q==='dim'?'°':q==='aug'?'+':'');
 ch.push({q:q,rn:rn,nm:notes[k]+(q==='min'?'m':q==='dim'?'dim':q==='aug'?'aug':''),n:[notes[k],notes[(k+2)%7],notes[(k+4)%7]],pc:[pcs[k],pcs[(k+2)%7],pcs[(k+4)%7]]});}
 var S=SETS[si],panels=document.getElementById('panels');
-var prev=panels.querySelector('.scroll'),left=prev?prev.scrollLeft:0;
 panels.innerHTML='';
 document.getElementById('legend').innerHTML=ch.map(function(c,k){return '<span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-primary)"><span style="width:12px;height:12px;border-radius:50%;background:'+DC[k][0]+'"></span><b>'+c.rn+'</b> '+c.nm+'</span>';}).join('');
 document.getElementById('info').textContent=t[0]+' '+M[mi][0].split(' ')[0].toLowerCase()+' · '+S[0]+' · trastes 0–'+fl;
 INV.forEach(function(inv,ii){
 var seq=[];
-var sc_=document.createElement('div');sc_.className='scroll';sc_.style.cssText='overflow-x:auto;-webkit-overflow-scrolling:touch';panels.appendChild(sc_);
+var col_=document.createElement('div');panels.appendChild(col_);
 ch.forEach(function(c,k){voicings(S[1],c.pc,ii).forEach(function(v){seq.push({c:c,v:v,k:k});});});
 seq.sort(function(a,b){return a.v.bp-b.v.bp;});
-var nF=fl,nutX=70,fw=58,y0=64,sp=50,W=nutX+nF*fw+90,H=y0+2*sp+40,s='';
-var z=Math.min(1.3,Math.max(0.7,panels.clientWidth/W)),Wz=Math.floor(W*z),Hz=Math.floor(H*z);
-s+='<svg style="display:block" width="'+Wz+'" height="'+Hz+'" viewBox="0 0 '+W+' '+H+'" role="img"><title>Tríadas diatónicas de '+t[0]+'</title><desc>Secuencia de tríadas consecutivas que llena el mástil en '+S[0]+'.</desc>';
-var cx=function(f){return f===0?nutX-26:nutX+fw*(f-0.5);},ry=function(r){return y0+r*sp;};
-for(var n=1;n<=nF;n++){var x=nutX+fw*n,mark=[3,5,7,9,12,15,17,19,21].indexOf(n)>=0;
- s+='<line x1="'+x+'" y1="'+(y0-6)+'" x2="'+x+'" y2="'+(y0+2*sp+6)+'" stroke="#5A5A57" stroke-width="1.5"/><text x="'+(x-fw/2)+'" y="30" text-anchor="middle" font-size="'+(mark?15:13)+'" font-weight="'+(mark?500:400)+'" fill="'+(mark?'var(--text-primary)':'var(--text-secondary)')+'">'+n+'</text>';}
-s+='<line x1="'+nutX+'" y1="'+(y0-8)+'" x2="'+nutX+'" y2="'+(y0+2*sp+8)+'" stroke="var(--text-primary)" stroke-width="6"/>';
-for(var r=0;r<3;r++)s+='<line x1="'+nutX+'" y1="'+ry(r)+'" x2="'+(nutX+nF*fw)+'" y2="'+ry(r)+'" stroke="var(--text-secondary)" stroke-width="1.5"/><text x="'+(nutX+nF*fw+10)+'" y="'+(ry(r)+1)+'" dominant-baseline="central" font-size="12" fill="var(--text-secondary)">cuerda '+(6-S[1][2-r])+'</text>';
-seq.forEach(function(e){var v=e.v,pts=[];for(var k=2;k>=0;k--)pts.push(cx(v.f[k])+','+ry(2-k));
+var nF=fl,x0=44,sx=38,nutY=62,fh=44,W=x0+2*sx+18,H=nutY+nF*fh+12,s='';
+var z=Math.min(1.2,(panels.clientWidth-12)/3/W),Wz=Math.floor(W*z),Hz=Math.floor(H*z);
+s+='<svg style="display:block" width="'+Wz+'" height="'+Hz+'" viewBox="0 0 '+W+' '+H+'" role="img"><title>'+inv[0]+' · '+t[0]+'</title><desc>Mástil vertical con las tríadas en '+S[0]+'.</desc>';
+var sxk=function(k){return x0+k*sx;},fy=function(f){return f===0?nutY-20:nutY+fh*(f-0.5);};
+for(var n=1;n<=nF;n++){var y=nutY+fh*n,mark=[3,5,7,9,12,15,17,19,21].indexOf(n)>=0;
+ s+='<line x1="'+x0+'" y1="'+y+'" x2="'+sxk(2)+'" y2="'+y+'" stroke="#5A5A57" stroke-width="1.5"/><text x="12" y="'+(y-fh/2)+'" text-anchor="middle" dominant-baseline="central" font-size="'+(mark?15:13)+'" font-weight="'+(mark?600:400)+'" fill="'+(mark?'var(--text-primary)':'var(--text-secondary)')+'">'+n+'</text>';}
+s+='<line x1="'+(x0-3)+'" y1="'+nutY+'" x2="'+(sxk(2)+3)+'" y2="'+nutY+'" stroke="var(--text-primary)" stroke-width="6"/>';
+for(var k=0;k<3;k++)s+='<line x1="'+sxk(k)+'" y1="'+nutY+'" x2="'+sxk(k)+'" y2="'+(nutY+nF*fh)+'" stroke="var(--text-secondary)" stroke-width="1.5"/><text x="'+sxk(k)+'" y="14" text-anchor="middle" font-size="12" fill="var(--text-secondary)">'+(6-S[1][k])+'ª</text>';
+seq.forEach(function(e){var pts=e.v.f.map(function(f,k){return sxk(k)+','+fy(f);});
  s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+DC[e.k][0]+'" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>';});
 seq.forEach(function(e){var v=e.v,c=e.c,col=DC[e.k],f5=c.q==='dim'?'b5':c.q==='aug'?'#5':'5',f3=(c.q==='maj'||c.q==='aug')?'3':'b3',fn=['R',f3,f5];
- for(var k=0;k<3;k++){var x=cx(v.f[k]),y=ry(2-k),isR=v.j[k]===0,lab=isR?c.n[0]:(show?fn[v.j[k]]:c.n[v.j[k]]);
+ for(var k=0;k<3;k++){var x=sxk(k),y=fy(v.f[k]),isR=v.j[k]===0,lab=isR?c.n[0]:(show?fn[v.j[k]]:c.n[v.j[k]]);
   if(isR)s+='<circle cx="'+x+'" cy="'+y+'" r="16" fill="'+col[0]+'"/><text x="'+x+'" y="'+(y+1)+'" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="'+col[1]+'">'+lab+'</text>';
   else s+='<circle cx="'+x+'" cy="'+y+'" r="15" fill="#1A1A1A" stroke="'+col[0]+'" stroke-width="3.5"/><text x="'+x+'" y="'+(y+1)+'" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="var(--text-primary)">'+lab+'</text>';}});
 s+='</svg>';
-sc_.innerHTML='<div style="width:'+Wz+'px">'+s+'</div>';
+col_.innerHTML=s;
 });
-var all=panels.querySelectorAll('.scroll');
-all.forEach(function(el){el.scrollLeft=left;el.onscroll=function(){all.forEach(function(o){if(o!==el&&o.scrollLeft!==el.scrollLeft)o.scrollLeft=el.scrollLeft;});};});
 }
 sel.onchange=function(){ti=+sel.value;draw();};
 document.getElementById('lab').onclick=function(){show=!show;this.textContent='Mostrar: '+(show?'función':'notas');draw();};
